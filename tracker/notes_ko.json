@@ -200,6 +200,26 @@
       ],
       "cli": "특정 CLI 전용 설정 없이 표준 SKILL.md 하나뿐이다. `socratic-tutor` 폴더를 쓰는 CLI 의 스킬 폴더에 복사하면 된다.",
       "updated": "2026-11-23"
+    },
+    "graphify-labs/graphify": {
+      "summary": "코드베이스(코드·문서·PDF·이미지·영상)를 질의할 수 있는 지식 그래프로 바꾸는 Graphify 의 에이전트 스킬. `/graphify .` 한 번으로 graph.html(클릭해 보는 그래프), GRAPH_REPORT.md(핵심 개념·의외의 연결·추천 질문), graph.json 세 파일을 만들고, 이후 아키텍처·파일 관계 질문을 grep 대신 그래프로 답한다. 코드는 tree-sitter AST 로 로컬에서 파싱하고 벡터 저장소를 쓰지 않는다.",
+      "use_when": [
+        "처음 보는 큰 코드베이스의 구조와 의존 관계를 빨리 파악하고 싶을 때",
+        "에이전트가 세션마다 파일을 다시 읽지 않고 같은 프로젝트 맥락(graph.json)을 재사용하게 하고 싶을 때",
+        "두 컴포넌트 사이의 연결 경로를 추적하거나 한 개념을 설명받고 싶을 때 (query · path · explain)"
+      ],
+      "caution": [
+        "스킬만으로는 동작하지 않고 파이썬 CLI 설치가 필요하다: `uv tool install graphifyy` → `graphify install` (Python 3.11.5~3.14)",
+        "코드는 로컬에서 처리하지만 문서·PDF·이미지는 의미 추출을 위해 쓰는 AI 모델(또는 설정한 API)로 보낸다. 민감한 저장소면 `--code-only` 나 `GRAPHIFY_BACKEND=ollama`",
+        "스킬 본문이 819줄로 길어 부를 때마다 컨텍스트를 많이 쓴다 (리포트의 B 등급 사유)",
+        "README 에 유료 상시 서비스(app.graphify.com) 안내가 섞여 있다. 오픈소스 CLI 는 별개로 무료이고 텔레메트리가 없다고 밝힌다",
+        "`graphify-out/` 이 있으면 코드 질문을 그래프 질의로 먼저 처리하라고 스킬 설명에 적혀 있어, 설치 후에는 코드 질문 전반에 발동할 수 있다"
+      ],
+      "highlights": [
+        {"skill": "graphify", "note": "설치 확인 → 파일 탐지 → 코드 AST 추출과 문서 의미 추출(병렬 서브에이전트) → 병합 → 커뮤니티 탐지·보고서. 이후 query/path/explain 으로 그래프를 질의"}
+      ],
+      "cli": "README 는 20개 넘는 어시스턴트를 지원한다고 밝힌다. Claude Code 가 기본이고 `graphify cursor install`, `graphify install --platform codex`(Codex 에서는 `$graphify`)처럼 대상을 지정한다. 레포에 `.claude-plugin`·`.codex-plugin`·`gemini-extension.json` 이 함께 있다.",
+      "updated": "2026-11-30"
     }
   }
 }

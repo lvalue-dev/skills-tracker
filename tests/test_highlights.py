@@ -156,3 +156,23 @@ class WatchlistTests(unittest.TestCase):
         html = report.build_html(snap)
         self.assertIn("관심 레포 활용 가이드와 테스트 결과", html)
         self.assertNotIn("<b>x</b>", html)
+
+
+class NoteRefreshTests(unittest.TestCase):
+    def test_render_only_picks_up_new_hand_notes(self):
+        from tracker import __main__ as m
+        snap = {"top": [{"full_name": "a/a", "test": {"guide": {"note": None}}},
+                        {"full_name": "b/b", "test": {"guide": None}}],
+                "watch": [{"full_name": "w/w", "error": "x"}]}
+        note = {"summary": "요약", "updated": "2026-01-02", "source": "hand"}
+        with mock.patch.object(m.guide, "note_for", side_effect=lambda n: note if n == "a/a" else None):
+            m.refresh_hand_notes(snap)
+        self.assertEqual(snap["top"][0]["test"]["guide"]["note"], note)
+        self.assertIsNone(snap["top"][1]["test"]["guide"])
+
+    def test_per_note_updated_date_wins(self):
+        from tracker import guide
+        with mock.patch.object(guide, "load_notes", return_value={"updated": "2026-01-01", "repos": {
+                "x/y": {"summary": "s", "updated": "2026-02-02"}, "x/z": {"summary": "s"}}}):
+            self.assertEqual(guide.note_for("X/Y")["updated"], "2026-02-02")
+            self.assertEqual(guide.note_for("x/z")["updated"], "2026-01-01")

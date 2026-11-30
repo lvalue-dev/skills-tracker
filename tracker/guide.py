@@ -560,7 +560,8 @@ def load_notes() -> dict:
 def note_for(full_name: str) -> dict | None:
     notes = load_notes()
     note = notes["repos"].get((full_name or "").lower())
-    return {**note, "source": "hand", "updated": notes["updated"]} if note else None
+    # 레포별 "updated" 가 있으면 그것을, 없으면 파일 전체의 작성일을 쓴다
+    return {"updated": notes["updated"], **note, "source": "hand"} if note else None
 
 
 def meta() -> dict:

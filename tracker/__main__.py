@@ -133,6 +133,15 @@ def test_candidates(pool: list[dict], cfg: dict) -> tuple[list[dict], list[dict]
     return top, excluded
 
 
+def refresh_hand_notes(snapshot: dict) -> None:
+    """스냅샷 이후에 추가·수정된 사람 요약(notes_ko.json)을 다시 렌더링할 때 반영한다."""
+    for entry in snapshot.get("top", []) + snapshot.get("watch", []):
+        g = (entry.get("test") or {}).get("guide")
+        note = guide.note_for(entry["full_name"]) if g else None
+        if note:
+            g["note"] = note
+
+
 def previous_stars(previous: dict | None) -> dict[str, int]:
     if not previous:
         return {}
@@ -240,6 +249,7 @@ def main() -> int:
         previous = load_previous(data_dir, date)
         if args.watch_only:
             snapshot["watch"] = test_watchlist(cfg, snapshot["top"], previous)
+        refresh_hand_notes(snapshot)
         if "climbers" not in snapshot:  # 순위 비교가 없던 시절의 스냅샷은 저장된 풀로 채운다
             snapshot["climbers"] = apply_pool_ranks(snapshot.get("rising", []), snapshot["pool"], previous)
         snapshot["highlights"] = highlights.build(snapshot, previous)  # 요약은 현재 코드 기준으로 다시 만든다
